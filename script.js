@@ -1011,3 +1011,163 @@ renderDecks();
 renderList();
 startDeck("Subject");
 newQuiz();
+
+
+// Built-in 18-track playlist. Put these audio files in assets/music/.
+// The extension is detected by trying common web-audio formats, so the
+// original file extension can remain unchanged.
+const musicFolder = "assets/music/";
+const musicExtensions = [".mp3", ".m4a", ".webm", ".ogg", ".wav", ".aac", ".opus", ".flac"];
+const musicTracks = [
+  { title: "Sunday in Blue", file: "you got a lot to finish. let's lock in - 001 Sunday in Blue [ym3vhEBCzkA]" },
+  { title: "Velvet Afternoon", file: "you got a lot to finish. let's lock in - 002 Velvet Afternoon [ym3vhEBCzkA]" },
+  { title: "Little by Little", file: "you got a lot to finish. let's lock in - 003 Little by Little [ym3vhEBCzkA]" },
+  { title: "After the Rain", file: "you got a lot to finish. let's lock in - 004 After the Rain [ym3vhEBCzkA]" },
+  { title: "Golden Hour", file: "you got a lot to finish. let's lock in - 005 Golden Hour [ym3vhEBCzkA]" },
+  { title: "Midnight Stroll", file: "you got a lot to finish. let's lock in - 006 Midnight Stroll [ym3vhEBCzkA]" },
+  { title: "Blueberry Skies", file: "you got a lot to finish. let's lock in - 007 Blueberry Skies [ym3vhEBCzkA]" },
+  { title: "Coffee Break", file: "you got a lot to finish. let's lock in - 008 Coffee Break [ym3vhEBCzkA]" },
+  { title: "Somewhere in June", file: "you got a lot to finish. let's lock in - 009 Somewhere in June [ym3vhEBCzkA]" },
+  { title: "Soft Landing", file: "you got a lot to finish. let's lock in - 010 Soft Landing [ym3vhEBCzkA]" },
+  { title: "Tokyo Memories", file: "you got a lot to finish. let's lock in - 011 Tokyo Memories [ym3vhEBCzkA]" },
+  { title: "Slow Motion", file: "you got a lot to finish. let's lock in - 012 Slow Motion [ym3vhEBCzkA]" },
+  { title: "Paper Lanterns", file: "you got a lot to finish. let's lock in - 013 Paper Lanterns [ym3vhEBCzkA]" },
+  { title: "A Quiet Place", file: "you got a lot to finish. let's lock in - 014 A Quiet Place [ym3vhEBCzkA]" },
+  { title: "Tangerine Dreams", file: "you got a lot to finish. let's lock in - 015 Tangerine Dreams [ym3vhEBCzkA]" },
+  { title: "Last Summer", file: "you got a lot to finish. let's lock in - 016 Last Summer [ym3vhEBCzkA]" },
+  { title: "Moonlit Avenue", file: "you got a lot to finish. let's lock in - 017 Moonlit Avenue [ym3vhEBCzkA]" },
+  { title: "See You Tomorrow", file: "you got a lot to finish. let's lock in - 018 See You Tomorrow [ym3vhEBCzkA]" }
+];
+
+const musicToggleButton = $("musicToggleButton");
+const previousMusicButton = $("previousMusicButton");
+const nextMusicButton = $("nextMusicButton");
+const musicTrackSelect = $("musicTrackSelect");
+const backgroundAudio = $("backgroundAudio");
+let currentMusicIndex = 0;
+let currentExtensionIndex = 0;
+let currentMusicSource = "";
+let wantsMusicPlayback = false;
+
+function setMusicStatus(message) {
+  $("musicStatus").textContent = message;
+}
+
+function updateMusicButton(isPlaying) {
+  musicToggleButton.textContent = isPlaying ? "♫ Pause music" : "♫ Play music";
+  musicToggleButton.setAttribute("aria-pressed", String(isPlaying));
+}
+
+function getMusicSource() {
+  const track = musicTracks[currentMusicIndex];
+  return musicFolder + encodeURIComponent(track.file + musicExtensions[currentExtensionIndex]);
+}
+
+function populateMusicPlaylist() {
+  musicTrackSelect.innerHTML = musicTracks
+    .map((track, index) => `<option value="${index}">${String(index + 1).padStart(2, "0")} · ${track.title}</option>`)
+    .join("");
+  musicTrackSelect.value = "0";
+}
+
+function playCurrentTrack() {
+  const track = musicTracks[currentMusicIndex];
+  wantsMusicPlayback = true;
+  updateMusicButton(false);
+
+  // Resume the current song when paused; don't restart it from the beginning.
+  if (backgroundAudio.src && backgroundAudio.dataset.trackIndex === String(currentMusicIndex)) {
+    backgroundAudio.play().catch(handleMusicPlayError);
+    return;
+  }
+
+  currentExtensionIndex = 0;
+  currentMusicSource = getMusicSource();
+  backgroundAudio.dataset.trackIndex = String(currentMusicIndex);
+  backgroundAudio.src = currentMusicSource;
+  backgroundAudio.load();
+  setMusicStatus(`Loading ${track.title}…`);
+  backgroundAudio.play().catch(handleMusicPlayError);
+}
+
+function handleMusicPlayError(error) {
+  if (error && error.name === "NotAllowedError") {
+    wantsMusicPlayback = false;
+    updateMusicButton(false);
+    setMusicStatus("Press Play music to start listening.");
+  }
+  // Missing files and unsupported formats are handled by the audio error event,
+  // which tries the next common file extension.
+}
+
+function selectMusicTrack(index, autoplay = false) {
+  currentMusicIndex = (index + musicTracks.length) % musicTracks.length;
+  musicTrackSelect.value = String(currentMusicIndex);
+  backgroundAudio.pause();
+  backgroundAudio.removeAttribute("src");
+  delete backgroundAudio.dataset.trackIndex;
+  backgroundAudio.load();
+  currentMusicSource = "";
+  currentExtensionIndex = 0;
+  wantsMusicPlayback = false;
+  updateMusicButton(false);
+  setMusicStatus(`Selected: ${musicTracks[currentMusicIndex].title}`);
+  if (autoplay) playCurrentTrack();
+}
+
+musicToggleButton.addEventListener("click", () => {
+  if (backgroundAudio.paused) {
+    playCurrentTrack();
+  } else {
+    wantsMusicPlayback = false;
+    backgroundAudio.pause();
+    updateMusicButton(false);
+    setMusicStatus(`Paused: ${musicTracks[currentMusicIndex].title}`);
+  }
+});
+
+previousMusicButton.addEventListener("click", () => {
+  selectMusicTrack(currentMusicIndex - 1, !backgroundAudio.paused);
+});
+
+nextMusicButton.addEventListener("click", () => {
+  selectMusicTrack(currentMusicIndex + 1, !backgroundAudio.paused);
+});
+
+musicTrackSelect.addEventListener("change", (event) => {
+  selectMusicTrack(Number(event.target.value), !backgroundAudio.paused);
+});
+
+backgroundAudio.addEventListener("play", () => {
+  updateMusicButton(true);
+  setMusicStatus(`Playing: ${musicTracks[currentMusicIndex].title}`);
+});
+
+backgroundAudio.addEventListener("pause", () => {
+  updateMusicButton(false);
+});
+
+backgroundAudio.addEventListener("ended", () => {
+  // Continue through the playlist and return to the first song after song 18.
+  selectMusicTrack(currentMusicIndex + 1, true);
+});
+
+backgroundAudio.addEventListener("error", () => {
+  if (!currentMusicSource) return;
+
+  if (currentExtensionIndex < musicExtensions.length - 1) {
+    currentExtensionIndex += 1;
+    currentMusicSource = getMusicSource();
+    backgroundAudio.src = currentMusicSource;
+    backgroundAudio.load();
+    if (wantsMusicPlayback) backgroundAudio.play().catch(handleMusicPlayError);
+    return;
+  }
+
+  wantsMusicPlayback = false;
+  updateMusicButton(false);
+  setMusicStatus(`Couldn't find ${musicTracks[currentMusicIndex].title} in assets/music. Check its filename.`);
+});
+
+populateMusicPlaylist();
+setMusicStatus("18 songs ready — press Play music");
