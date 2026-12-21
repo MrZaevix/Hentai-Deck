@@ -14,6 +14,13 @@
    <div class="sub">Your romaji-first study space</div>
   </div>
   <div class="header-actions">
+   <div class="music-controls" aria-label="Music player">
+    <button id="previousMusicButton" class="music-skip" type="button" aria-label="Previous song" title="Previous song">⏮</button>
+    <button id="musicToggleButton" class="music-toggle" type="button" aria-pressed="false">♫ Play music</button>
+    <button id="nextMusicButton" class="music-skip" type="button" aria-label="Next song" title="Next song">⏭</button>
+    <select id="musicTrackSelect" class="music-track-select" aria-label="Choose a song" title="Choose a song"></select>
+    <span id="musicStatus" class="small music-status" role="status" aria-live="polite">18 songs ready</span>
+   </div>
    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">🌙 Dark mode</button>
    <div class="badge">Beginner · Romaji first</div>
   </div>
@@ -126,7 +133,8 @@
    </div>
   </section>
  </main>
- <footer>Japanese Buddy · Made for your personal learning · Romaji first · By Sean kawai kun</footer>
+ <footer>Japanese Buddy · Made for your personal learning · Romaji first</footer>
+ <audio id="backgroundAudio" preload="none"></audio>
  <script src="script.js"></script>
 </body>
 </html>
