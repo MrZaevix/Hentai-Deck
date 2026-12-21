@@ -13,9 +13,805 @@ const data = [
 ];
 const decks=["Subject","Object","Action","Grammar","Want to","Time","Descriptions","Emotions","Questions","Connectors","Romance"];
 const deckDescriptions={"Subject":"Who?","Object":"What?","Action":"What action?","Grammar":"Particles and word forms","Want to":"Things you want to do","Time":"When?","Descriptions":"What is it like?","Emotions":"How do you feel?","Questions":"Ask useful questions","Connectors":"Connect your ideas","Romance":"Affection and relationships"};
-let currentDeck="Subject", deckCards=[], reviewedCount=0, revealed=false, quizPool=[], quizIndex=0, score=0;
-const learned = new Set(JSON.parse(localStorage.getItem("jpBuddyLearned")||"[]"));
+const japaneseWriting = {
+  "Watashi": {
+    "kana": "わたし",
+    "kanji": "私"
+  },
+  "Anata": {
+    "kana": "あなた"
+  },
+  "Kare": {
+    "kana": "かれ",
+    "kanji": "彼"
+  },
+  "Kanojo": {
+    "kana": "かのじょ",
+    "kanji": "彼女"
+  },
+  "Tomodachi": {
+    "kana": "ともだち",
+    "kanji": "友達"
+  },
+  "Minna": {
+    "kana": "みんな"
+  },
+  "Watashitachi": {
+    "kana": "わたしたち",
+    "kanji": "私たち"
+  },
+  "Sensei": {
+    "kana": "せんせい",
+    "kanji": "先生"
+  },
+  "Gakusei": {
+    "kana": "がくせい",
+    "kanji": "学生"
+  },
+  "Hito": {
+    "kana": "ひと",
+    "kanji": "人"
+  },
+  "Okaasan": {
+    "kana": "おかあさん",
+    "kanji": "お母さん"
+  },
+  "Otousan": {
+    "kana": "おとうさん",
+    "kanji": "お父さん"
+  },
+  "Oniisan": {
+    "kana": "おにいさん",
+    "kanji": "お兄さん"
+  },
+  "Itouto": {
+    "kana": "おとうと",
+    "kanji": "弟"
+  },
+  "Oneesan": {
+    "kana": "おねえさん",
+    "kanji": "お姉さん"
+  },
+  "Imouto": {
+    "kana": "いもうと",
+    "kanji": "妹"
+  },
+  "Kazoku": {
+    "kana": "かぞく",
+    "kanji": "家族"
+  },
+  "Kodomo": {
+    "kana": "こども",
+    "kanji": "子供"
+  },
+  "Ano hito": {
+    "kana": "あのひと",
+    "kanji": "あの人"
+  },
+  "Dareka": {
+    "kana": "だれか",
+    "kanji": "誰か"
+  },
+  "Otoko no hito": {
+    "kana": "おとこのひと",
+    "kanji": "男の人"
+  },
+  "Onna no hito": {
+    "kana": "おんなのひと",
+    "kanji": "女の人"
+  },
+  "Otoko no ko": {
+    "kana": "おとこのこ",
+    "kanji": "男の子"
+  },
+  "Onna no ko": {
+    "kana": "おんなのこ",
+    "kanji": "女の子"
+  },
+  "Nihonjin": {
+    "kana": "にほんじん",
+    "kanji": "日本人"
+  },
+  "Gaikokujin": {
+    "kana": "がいこくじん",
+    "kanji": "外国人"
+  },
+  "Isha": {
+    "kana": "いしゃ",
+    "kanji": "医者"
+  },
+  "Kono hito": {
+    "kana": "このひと",
+    "kanji": "この人"
+  },
+  "Watashi no tomodachi": {
+    "kana": "わたしのともだち",
+    "kanji": "私の友達"
+  },
+  "Ano hitotachi": {
+    "kana": "あのひとたち",
+    "kanji": "あの人たち"
+  },
+  "Gohan": {
+    "kana": "ごはん",
+    "kanji": "ご飯"
+  },
+  "Mizu": {
+    "kana": "みず",
+    "kanji": "水"
+  },
+  "Tabemono": {
+    "kana": "たべもの",
+    "kanji": "食べ物"
+  },
+  "Nihongo": {
+    "kana": "にほんご",
+    "kanji": "日本語"
+  },
+  "Eigo": {
+    "kana": "えいご",
+    "kanji": "英語"
+  },
+  "Nooto": {
+    "kana": "ノート"
+  },
+  "Hon": {
+    "kana": "ほん",
+    "kanji": "本"
+  },
+  "Ongaku": {
+    "kana": "おんがく",
+    "kanji": "音楽"
+  },
+  "Anime": {
+    "kana": "アニメ"
+  },
+  "Eiga": {
+    "kana": "えいが",
+    "kanji": "映画"
+  },
+  "Koohii": {
+    "kana": "コーヒー"
+  },
+  "Ocha": {
+    "kana": "おちゃ",
+    "kanji": "お茶"
+  },
+  "Gyuunyuu": {
+    "kana": "ぎゅうにゅう",
+    "kanji": "牛乳"
+  },
+  "Denwa": {
+    "kana": "でんわ",
+    "kanji": "電話"
+  },
+  "Okane": {
+    "kana": "おかね",
+    "kanji": "お金"
+  },
+  "Namae": {
+    "kana": "なまえ",
+    "kanji": "名前"
+  },
+  "Kore": {
+    "kana": "これ"
+  },
+  "Sore": {
+    "kana": "それ"
+  },
+  "Kaban": {
+    "kana": "かばん"
+  },
+  "Ringo": {
+    "kana": "りんご",
+    "kanji": "林檎"
+  },
+  "Banana": {
+    "kana": "バナナ"
+  },
+  "Tamago": {
+    "kana": "たまご",
+    "kanji": "卵"
+  },
+  "Niku": {
+    "kana": "にく",
+    "kanji": "肉"
+  },
+  "Sakana": {
+    "kana": "さかな",
+    "kanji": "魚"
+  },
+  "Pan": {
+    "kana": "パン"
+  },
+  "Chokoreeto": {
+    "kana": "チョコレート"
+  },
+  "Sumaho": {
+    "kana": "スマホ"
+  },
+  "Pasokon": {
+    "kana": "パソコン"
+  },
+  "Geemu": {
+    "kana": "ゲーム"
+  },
+  "Shashin": {
+    "kana": "しゃしん",
+    "kanji": "写真"
+  },
+  "Fuku": {
+    "kana": "ふく",
+    "kanji": "服"
+  },
+  "Kutsu": {
+    "kana": "くつ",
+    "kanji": "靴"
+  },
+  "Kuruma": {
+    "kana": "くるま",
+    "kanji": "車"
+  },
+  "Tegami": {
+    "kana": "てがみ",
+    "kanji": "手紙"
+  },
+  "Taberu": {
+    "kana": "たべる",
+    "kanji": "食べる"
+  },
+  "Nomu": {
+    "kana": "のむ",
+    "kanji": "飲む"
+  },
+  "Miru": {
+    "kana": "みる",
+    "kanji": "見る"
+  },
+  "Kiku": {
+    "kana": "きく",
+    "kanji": "聞く"
+  },
+  "Hanasu": {
+    "kana": "はなす",
+    "kanji": "話す"
+  },
+  "Benkyou suru": {
+    "kana": "べんきょうする",
+    "kanji": "勉強する"
+  },
+  "Neru": {
+    "kana": "ねる",
+    "kanji": "寝る"
+  },
+  "Okiru": {
+    "kana": "おきる",
+    "kanji": "起きる"
+  },
+  "Iku": {
+    "kana": "いく",
+    "kanji": "行く"
+  },
+  "Kuru": {
+    "kana": "くる",
+    "kanji": "来る"
+  },
+  "Kau": {
+    "kana": "かう",
+    "kanji": "買う"
+  },
+  "Matsu": {
+    "kana": "まつ",
+    "kanji": "待つ"
+  },
+  "Yomu": {
+    "kana": "よむ",
+    "kanji": "読む"
+  },
+  "Kaku": {
+    "kana": "かく",
+    "kanji": "書く"
+  },
+  "Asobu": {
+    "kana": "あそぶ",
+    "kanji": "遊ぶ"
+  },
+  "Au": {
+    "kana": "あう",
+    "kanji": "会う"
+  },
+  "Tsukuru": {
+    "kana": "つくる",
+    "kanji": "作る"
+  },
+  "Tsukau": {
+    "kana": "つかう",
+    "kanji": "使う"
+  },
+  "Shiru": {
+    "kana": "しる",
+    "kanji": "知る"
+  },
+  "Wakaru": {
+    "kana": "わかる",
+    "kanji": "分かる"
+  },
+  "Omou": {
+    "kana": "おもう",
+    "kanji": "思う"
+  },
+  "Hataraku": {
+    "kana": "はたらく",
+    "kanji": "働く"
+  },
+  "Kaeru": {
+    "kana": "かえる",
+    "kanji": "帰る"
+  },
+  "Hashiru": {
+    "kana": "はしる",
+    "kanji": "走る"
+  },
+  "Aisuru": {
+    "kana": "あいする",
+    "kanji": "愛する"
+  },
+  "Wa": {
+    "kana": "は"
+  },
+  "O": {
+    "kana": "を"
+  },
+  "No": {
+    "kana": "の"
+  },
+  "Ni": {
+    "kana": "に"
+  },
+  "De": {
+    "kana": "で"
+  },
+  "To": {
+    "kana": "と"
+  },
+  "Mo": {
+    "kana": "も"
+  },
+  "Kara": {
+    "kana": "から"
+  },
+  "Made": {
+    "kana": "まで"
+  },
+  "Ga": {
+    "kana": "が"
+  },
+  "Desu": {
+    "kana": "です"
+  },
+  "Deshita": {
+    "kana": "でした"
+  },
+  "Ja arimasen": {
+    "kana": "じゃありません"
+  },
+  "-masu": {
+    "kana": "ます"
+  },
+  "-mashita": {
+    "kana": "ました"
+  },
+  "-masen": {
+    "kana": "ません"
+  },
+  "-masen deshita": {
+    "kana": "ませんでした"
+  },
+  "Takakunai": {
+    "kana": "たかくない",
+    "kanji": "高くない"
+  },
+  "Takakatta": {
+    "kana": "たかかった",
+    "kanji": "高かった"
+  },
+  "Takakunakatta": {
+    "kana": "たかくなかった",
+    "kanji": "高くなかった"
+  },
+  "Tabetai": {
+    "kana": "たべたい",
+    "kanji": "食べたい"
+  },
+  "Nometai": {
+    "kana": "のみたい",
+    "kanji": "飲みたい"
+  },
+  "Aitai": {
+    "kana": "あいたい",
+    "kanji": "会いたい"
+  },
+  "Kyou": {
+    "kana": "きょう",
+    "kanji": "今日"
+  },
+  "Kinou": {
+    "kana": "きのう",
+    "kanji": "昨日"
+  },
+  "Ashita": {
+    "kana": "あした",
+    "kanji": "明日"
+  },
+  "Asatte": {
+    "kana": "あさって",
+    "kanji": "明後日"
+  },
+  "Ototoi": {
+    "kana": "おととい",
+    "kanji": "一昨日"
+  },
+  "Ima": {
+    "kana": "いま",
+    "kanji": "今"
+  },
+  "Asa": {
+    "kana": "あさ",
+    "kanji": "朝"
+  },
+  "Kesa": {
+    "kana": "けさ",
+    "kanji": "今朝"
+  },
+  "Hiru": {
+    "kana": "ひる",
+    "kanji": "昼"
+  },
+  "Yoru": {
+    "kana": "よる",
+    "kanji": "夜"
+  },
+  "Konya": {
+    "kana": "こんや",
+    "kanji": "今夜"
+  },
+  "Mainichi": {
+    "kana": "まいにち",
+    "kanji": "毎日"
+  },
+  "Maiasa": {
+    "kana": "まいあさ",
+    "kanji": "毎朝"
+  },
+  "Maiban": {
+    "kana": "まいばん",
+    "kanji": "毎晩"
+  },
+  "Itsumo": {
+    "kana": "いつも"
+  },
+  "Tokidoki": {
+    "kana": "ときどき",
+    "kanji": "時々"
+  },
+  "Sugu": {
+    "kana": "すぐ"
+  },
+  "Ato de": {
+    "kana": "あとで",
+    "kanji": "後で"
+  },
+  "Senshuu": {
+    "kana": "せんしゅう",
+    "kanji": "先週"
+  },
+  "Konshuu": {
+    "kana": "こんしゅう",
+    "kanji": "今週"
+  },
+  "Raishuu": {
+    "kana": "らいしゅう",
+    "kanji": "来週"
+  },
+  "Kotoshi": {
+    "kana": "ことし",
+    "kanji": "今年"
+  },
+  "Kyonen": {
+    "kana": "きょねん",
+    "kanji": "去年"
+  },
+  "Rainen": {
+    "kana": "らいねん",
+    "kanji": "来年"
+  },
+  "Shuumatsu": {
+    "kana": "しゅうまつ",
+    "kanji": "週末"
+  },
+  "Kirei": {
+    "kana": "きれい",
+    "kanji": "綺麗"
+  },
+  "Kawaii": {
+    "kana": "かわいい",
+    "kanji": "可愛い"
+  },
+  "Kakkoii": {
+    "kana": "かっこいい"
+  },
+  "Yasashii": {
+    "kana": "やさしい",
+    "kanji": "優しい"
+  },
+  "Genki": {
+    "kana": "げんき",
+    "kanji": "元気"
+  },
+  "Ookii": {
+    "kana": "おおきい",
+    "kanji": "大きい"
+  },
+  "Chiisai": {
+    "kana": "ちいさい",
+    "kanji": "小さい"
+  },
+  "Atarashii": {
+    "kana": "あたらしい",
+    "kanji": "新しい"
+  },
+  "Furui": {
+    "kana": "ふるい",
+    "kanji": "古い"
+  },
+  "Oishii": {
+    "kana": "おいしい",
+    "kanji": "美味しい"
+  },
+  "Omoshiroi": {
+    "kana": "おもしろい",
+    "kanji": "面白い"
+  },
+  "Muzukashii": {
+    "kana": "むずかしい",
+    "kanji": "難しい"
+  },
+  "Kantan": {
+    "kana": "かんたん",
+    "kanji": "簡単"
+  },
+  "Takai": {
+    "kana": "たかい",
+    "kanji": "高い"
+  },
+  "Yasui": {
+    "kana": "やすい",
+    "kanji": "安い"
+  },
+  "Shizuka": {
+    "kana": "しずか",
+    "kanji": "静か"
+  },
+  "Hayai": {
+    "kana": "はやい",
+    "kanji": "早い／速い"
+  },
+  "Osoi": {
+    "kana": "おそい",
+    "kanji": "遅い"
+  },
+  "Atsui": {
+    "kana": "あつい",
+    "kanji": "暑い／熱い"
+  },
+  "Samui": {
+    "kana": "さむい",
+    "kanji": "寒い"
+  },
+  "Yuumei": {
+    "kana": "ゆうめい",
+    "kanji": "有名"
+  },
+  "Benri": {
+    "kana": "べんり",
+    "kanji": "便利"
+  },
+  "Fuben": {
+    "kana": "ふべん",
+    "kanji": "不便"
+  },
+  "Ureshii": {
+    "kana": "うれしい",
+    "kanji": "嬉しい"
+  },
+  "Kanashii": {
+    "kana": "かなしい",
+    "kanji": "悲しい"
+  },
+  "Sabishii": {
+    "kana": "さびしい",
+    "kanji": "寂しい"
+  },
+  "Tanoshii": {
+    "kana": "たのしい",
+    "kanji": "楽しい"
+  },
+  "Shiawase": {
+    "kana": "しあわせ",
+    "kanji": "幸せ"
+  },
+  "Kowai": {
+    "kana": "こわい",
+    "kanji": "怖い"
+  },
+  "Okotte iru": {
+    "kana": "おこっている",
+    "kanji": "怒っている"
+  },
+  "Iraira suru": {
+    "kana": "イライラする"
+  },
+  "Shinpai shiteru": {
+    "kana": "しんぱいしてる",
+    "kanji": "心配してる"
+  },
+  "Tsukareta": {
+    "kana": "つかれた",
+    "kanji": "疲れた"
+  },
+  "Nemui": {
+    "kana": "ねむい",
+    "kanji": "眠い"
+  },
+  "Hazukashii": {
+    "kana": "はずかしい",
+    "kanji": "恥ずかしい"
+  },
+  "Daijoubu": {
+    "kana": "だいじょうぶ",
+    "kanji": "大丈夫"
+  },
+  "Kirai": {
+    "kana": "きらい",
+    "kanji": "嫌い"
+  },
+  "Suki": {
+    "kana": "すき",
+    "kanji": "好き"
+  },
+  "Komatta": {
+    "kana": "こまった",
+    "kanji": "困った"
+  },
+  "Nani": {
+    "kana": "なに",
+    "kanji": "何"
+  },
+  "Doko": {
+    "kana": "どこ"
+  },
+  "Itsu": {
+    "kana": "いつ"
+  },
+  "Dare": {
+    "kana": "だれ",
+    "kanji": "誰"
+  },
+  "Dore": {
+    "kana": "どれ"
+  },
+  "Dono": {
+    "kana": "どの"
+  },
+  "Doushite": {
+    "kana": "どうして"
+  },
+  "Naze": {
+    "kana": "なぜ"
+  },
+  "Dou": {
+    "kana": "どう"
+  },
+  "Ikura": {
+    "kana": "いくら"
+  },
+  "Ikutsu": {
+    "kana": "いくつ"
+  },
+  "Nanji": {
+    "kana": "なんじ",
+    "kanji": "何時"
+  },
+  "Dochira": {
+    "kana": "どちら"
+  },
+  "Dono kurai": {
+    "kana": "どのくらい"
+  },
+  "Donna": {
+    "kana": "どんな"
+  },
+  "Soshite": {
+    "kana": "そして"
+  },
+  "Demo": {
+    "kana": "でも"
+  },
+  "Dakara": {
+    "kana": "だから"
+  },
+  "Sorekara": {
+    "kana": "それから"
+  },
+  "Shikashi": {
+    "kana": "しかし"
+  },
+  "Mata": {
+    "kana": "また"
+  },
+  "Tatoeba": {
+    "kana": "たとえば",
+    "kanji": "例えば"
+  },
+  "Moshi": {
+    "kana": "もし"
+  },
+  "Kedo": {
+    "kana": "けど"
+  },
+  "Sore ni": {
+    "kana": "それに"
+  },
+  "Sore demo": {
+    "kana": "それでも"
+  },
+  "Suki da yo": {
+    "kana": "すきだよ",
+    "kanji": "好きだよ"
+  },
+  "Daisuki da yo": {
+    "kana": "だいすきだよ",
+    "kanji": "大好きだよ"
+  },
+  "Aishiteru": {
+    "kana": "あいしてる",
+    "kanji": "愛してる"
+  },
+  "Aitakatta": {
+    "kana": "あいたかった",
+    "kanji": "会いたかった"
+  },
+  "Issho ni itai": {
+    "kana": "いっしょにいたい",
+    "kanji": "一緒にいたい"
+  },
+  "Zutto issho ni itai": {
+    "kana": "ずっといっしょにいたい",
+    "kanji": "ずっと一緒にいたい"
+  },
+  "Dakishimetai": {
+    "kana": "だきしめたい",
+    "kanji": "抱きしめたい"
+  },
+  "Taisetsu da yo": {
+    "kana": "たいせつだよ",
+    "kanji": "大切だよ"
+  }
+};
+
+let currentDeck="Subject", deckCards=[], reviewedCount=0, revealed=false;
+let quizPool=[], quizIndex=0, score=0, quizQuestionCount=0, quizCategory="All";
+let cardDirection=localStorage.getItem("jpBuddyCardDirection")==="english-to-romaji"?"english-to-romaji":"romaji-to-english";
+
+function readLearnedWords(){
+ try{
+  const parsed=JSON.parse(localStorage.getItem("jpBuddyLearned")||"[]");
+  return Array.isArray(parsed)?parsed.filter(x=>typeof x==="string"):[];
+ }catch{return [];}
+}
+const learned=new Set(readLearnedWords());
 const $=id=>document.getElementById(id);
+
 function applyTheme(theme){
  document.documentElement.dataset.theme=theme;
  const dark=theme==="dark";
@@ -30,6 +826,25 @@ $("themeToggle").addEventListener("click",()=>{
  localStorage.setItem("jpBuddyTheme",next);
  applyTheme(next);
 });
+
+function japaneseText(romaji){
+ const entry=japaneseWriting[romaji];
+ if(!entry)return "";
+ return entry.kanji?`${entry.kana} · ${entry.kanji}`:entry.kana;
+}
+function updateDirectionButton(){
+ const reverse=cardDirection==="english-to-romaji";
+ $("cardDirectionButton").textContent=reverse?"Switch to Romaji → English":"Switch to English → Romaji";
+ $("cardDirectionButton").setAttribute("aria-pressed",String(reverse));
+}
+$("cardDirectionButton").addEventListener("click",()=>{
+ cardDirection=cardDirection==="romaji-to-english"?"english-to-romaji":"romaji-to-english";
+ localStorage.setItem("jpBuddyCardDirection",cardDirection);
+ updateDirectionButton();
+ renderCard();
+});
+updateDirectionButton();
+
 function save(){localStorage.setItem("jpBuddyLearned",JSON.stringify([...learned]));updateStats();}
 function updateStats(){
  const knownCount=data.filter(x=>learned.has(x[1])).length;
@@ -37,21 +852,25 @@ function updateStats(){
  $("learnedCount").textContent=knownCount;
  $("percentCount").textContent=Math.round(knownCount/data.length*100)+"%";
 }
-function showTab(name){document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===name));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));}
+function showTab(name){
+ document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===name));
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));
+}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+
 function renderDecks(){
  $("deckGrid").innerHTML=decks.map(d=>{
-  let n=data.filter(x=>x[0]===d).length;
-  let done=data.filter(x=>x[0]===d&&learned.has(x[1])).length;
-  return `<button class="deck" data-deck="${d}"><h3>${d}</h3><p>${deckDescriptions[d]}</p><span class="count">${n} cards · ${done} known</span></button>`;
+  const items=data.filter(x=>x[0]===d);
+  const known=items.filter(x=>learned.has(x[1])).length;
+  return `<button class="deck" type="button" data-deck="${d}"><h3>${d}</h3><p>${deckDescriptions[d]}</p><span class="count">${items.length} cards · ${known} known</span></button>`;
  }).join("");
- document.querySelectorAll(".deck").forEach(b=>b.onclick=()=>startDeck(b.dataset.deck));
+ document.querySelectorAll(".deck").forEach(b=>b.addEventListener("click",()=>startDeck(b.dataset.deck)));
 }
-function startDeck(d){
- currentDeck=d;
- deckCards=data.filter(x=>x[0]===d).map(x=>[...x]);
+function startDeck(deck){
+ currentDeck=deck;
+ deckCards=data.filter(x=>x[0]===deck).map(x=>[...x]);
  reviewedCount=0;
- $("deckSelect").value=d;
+ $("deckSelect").value=deck;
  showTab("cards");
  renderCard();
 }
@@ -64,16 +883,25 @@ function renderCard(){
   $("completionMessage").textContent=`You reviewed ${reviewedCount} cards in the ${currentDeck} deck. Your known-word progress has been saved.`;
   return;
  }
- const x=deckCards[0];
+ const item=deckCards[0];
+ const script=japaneseText(item[1]);
+ const reverse=cardDirection==="english-to-romaji";
  revealed=false;
- $("cardLabel").textContent=x[0];
- $("cardWord").textContent=x[1];
- $("cardMeaning").textContent=x[2];
+ $("cardLabel").textContent=reverse?"ENGLISH":"ROMAJI";
+ $("cardWord").textContent=reverse?item[2]:item[1];
+ $("cardScript").textContent=reverse?"":script;
+ $("cardScript").hidden=reverse||!script;
+ $("cardMeaning").textContent=reverse?item[1]:item[2];
+ $("cardMeaningScript").textContent=reverse?script:"";
+ $("cardMeaningScript").hidden=!reverse||!script;
  $("cardMeaning").style.display="none";
- $("cardHint").textContent="Tap the card to reveal the meaning";
- $("flipCard").textContent="Reveal meaning";
- $("flashcard").setAttribute("aria-label","Reveal meaning for "+x[1]);
-  $("ratingHint").textContent="Choose how well you remembered it.";
+ $("cardMeaningScript").style.display="none";
+ $("flashcard").classList.toggle("answer-romaji",reverse);
+ $("cardHint").textContent=reverse?"Tap the card to reveal the romaji":"Tap the card to reveal the meaning";
+ $("flipCard").textContent=reverse?"Reveal romaji":"Reveal meaning";
+ $("flashcard").setAttribute("aria-label",reverse?"Reveal romaji for "+item[2]:"Reveal meaning for "+item[1]);
+ $("ratingHint").textContent="Reveal the answer, then choose how well you remembered it.";
+ ["gotIt","forgotIt","repeatIt"].forEach(id=>$(id).disabled=true);
  $("cardPosition").textContent=`Reviewed ${reviewedCount} · ${deckCards.length} left`;
  const total=reviewedCount+deckCards.length;
  $("cardProgress").style.width=(total?reviewedCount/total*100:0)+"%";
@@ -81,12 +909,15 @@ function renderCard(){
 function flip(){
  if(!deckCards.length)return;
  revealed=!revealed;
+ ["gotIt","forgotIt","repeatIt"].forEach(id=>$(id).disabled=!revealed);
  $("cardMeaning").style.display=revealed?"block":"none";
- $("cardHint").textContent=revealed?"Choose how well you remembered":"Tap the card to reveal the meaning";
- $("flipCard").textContent=revealed?"Hide meaning":"Reveal meaning";
- }
+ $("cardMeaningScript").style.display=revealed&&!$("cardMeaningScript").hidden?"block":"none";
+ $("cardHint").textContent=revealed?"Choose how well you remembered":"Tap the card to reveal the answer";
+ $("flipCard").textContent=revealed?"Hide answer":(cardDirection==="english-to-romaji"?"Reveal romaji":"Reveal meaning");
+}
 function rateCard(rating){
  if(!deckCards.length)return;
+ if(!revealed)return;
  const current=deckCards[0];
  if(rating==="known")learned.add(current[1]);
  if(rating==="forgot")learned.delete(current[1]);
@@ -108,13 +939,75 @@ $("repeatIt").onclick=()=>rateCard("repeat");
 $("shuffleCards").onclick=()=>{for(let i=deckCards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deckCards[i],deckCards[j]]=[deckCards[j],deckCards[i]];}renderCard();};
 $("restartDeck").onclick=()=>startDeck(currentDeck);
 $("backToDecks").onclick=()=>showTab("decks");
-$("deckSelect").innerHTML=decks.map(d=>`<option>${d}</option>`).join("");
+$("deckSelect").innerHTML=decks.map(d=>`<option value="${d}">${d}</option>`).join("");
 $("deckSelect").onchange=e=>startDeck(e.target.value);
 
-function renderList(){let q=$("searchInput").value.toLowerCase(),cat=$("categoryFilter").value;let rows=data.filter(x=>(cat==="All"||x[0]===cat)&&(x[1].toLowerCase().includes(q)||x[2].toLowerCase().includes(q)));$("vocabBody").innerHTML=rows.length?rows.map(x=>`<tr><td><b>${x[1]}</b></td><td>${x[2]}</td><td>${x[0]}</td><td><input class="learned" type="checkbox" data-word="${x[1]}" ${learned.has(x[1])?"checked":""} aria-label="Mark ${x[1]} learned"></td></tr>`).join(""):`<tr><td colspan="4" class="empty">No matching words found.</td></tr>`;document.querySelectorAll("[data-word]").forEach(c=>c.onchange=()=>{c.checked?learned.add(c.dataset.word):learned.delete(c.dataset.word);save();renderDecks();});}
-$("searchInput").oninput=renderList;$("categoryFilter").onchange=renderList;
-function newQuiz(){quizPool=[...data].sort(()=>Math.random()-.5).slice(0,10);quizIndex=0;score=0;renderQuiz();}
-function renderQuiz(){let x=quizPool[quizIndex];$("quizCount").textContent=`QUESTION ${quizIndex+1} OF ${quizPool.length} · SCORE ${score}`;$("quizQuestion").textContent=`What does “${x[1]}” mean?`;$("quizFeedback").textContent="";$("nextQuestion").disabled=true;$("nextQuestion").textContent=quizIndex===quizPool.length-1?"See results":"Next question";let opts=[x[2]];while(opts.length<4){let v=data[Math.floor(Math.random()*data.length)][2];if(!opts.includes(v))opts.push(v);}opts.sort(()=>Math.random()-.5);$("quizAnswers").innerHTML=opts.map(o=>`<button>${o}</button>`).join("");document.querySelectorAll("#quizAnswers button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#quizAnswers button").forEach(z=>z.disabled=true);if(b.textContent===x[2]){score++;$("quizFeedback").textContent="Correct! Nice work."; $("quizFeedback").style.color="#237447";}else{$("quizFeedback").textContent=`Not quite — the answer is: ${x[2]}`;$("quizFeedback").style.color="#b45309";}$("nextQuestion").disabled=false;});}
-$("nextQuestion").onclick=()=>{if(quizIndex<quizPool.length-1){quizIndex++;renderQuiz();}else{$("quizCount").textContent="QUIZ COMPLETE";$("quizQuestion").textContent=`You scored ${score} out of ${quizPool.length}!`;$("quizAnswers").innerHTML="";$("quizFeedback").textContent="Try again to practice more words.";$("nextQuestion").disabled=true;}};
+function renderList(){
+ const query=$("searchInput").value.toLowerCase();
+ const category=$("categoryFilter").value;
+ const rows=data.filter(x=>(category==="All"||x[0]===category)&&(x[1].toLowerCase().includes(query)||x[2].toLowerCase().includes(query)));
+ $("vocabBody").innerHTML=rows.length?rows.map(x=>`<tr><td><b>${x[1]}</b></td><td>${x[2]}</td><td>${x[0]}</td><td><input class="learned" type="checkbox" data-word="${x[1]}" ${learned.has(x[1])?"checked":""} aria-label="Mark ${x[1]} learned"></td></tr>`).join(""):`<tr><td colspan="4" class="empty">No matching words found.</td></tr>`;
+ document.querySelectorAll("[data-word]").forEach(c=>c.onchange=()=>{
+  c.checked?learned.add(c.dataset.word):learned.delete(c.dataset.word);
+  save();renderDecks();
+ });
+}
+$("searchInput").oninput=renderList;
+$("categoryFilter").onchange=renderList;
+
+function shuffle(items){
+ const copy=[...items];
+ for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+ return copy;
+}
+function currentQuizItems(){return quizCategory==="All"?data:data.filter(x=>x[0]===quizCategory);}
+function newQuiz(){
+ quizPool=shuffle(currentQuizItems());
+ quizIndex=0;
+ score=0;
+ quizQuestionCount=0;
+ renderQuiz();
+}
+function renderQuiz(){
+ const item=quizPool[quizIndex];
+ if(!item){$("quizQuestion").textContent="No vocabulary is available for this topic.";return;}
+ const meanings=[...new Set(currentQuizItems().map(x=>x[2]))];
+ const distractors=shuffle(meanings.filter(meaning=>meaning!==item[2])).slice(0,3);
+ const options=shuffle([item[2],...distractors]);
+ $("quizCount").textContent=`QUESTION ${quizQuestionCount+1} · SCORE ${score}`;
+ $("quizQuestion").textContent=`What does “${item[1]}” mean?`;
+ $("quizFeedback").textContent="";
+ $("quizFeedback").className="feedback";
+ $("nextQuestion").disabled=true;
+ $("nextQuestion").textContent="Next question";
+ $("quizAnswers").innerHTML=options.map(option=>`<button type="button" class="quiz-answer">${option}</button>`).join("");
+ document.querySelectorAll("#quizAnswers button").forEach(button=>button.onclick=()=>{
+  document.querySelectorAll("#quizAnswers button").forEach(choice=>{choice.disabled=true;if(choice.textContent===item[2])choice.classList.add("correct-answer");});
+  if(button.textContent===item[2]){
+   score++;
+   $("quizFeedback").textContent="Correct! Nice work.";
+   $("quizFeedback").classList.add("correct-feedback");
+  }else{
+   button.classList.add("wrong-answer");
+   $("quizFeedback").textContent=`Not quite — the answer is: ${item[2]}`;
+   $("quizFeedback").classList.add("wrong-feedback");
+  }
+  quizQuestionCount++;
+  $("quizCount").textContent=`QUESTION ${quizQuestionCount} ANSWERED · SCORE ${score}`;
+  $("nextQuestion").disabled=false;
+ });
+}
+$("nextQuestion").onclick=()=>{
+ if(quizIndex<quizPool.length-1){quizIndex++;}
+ else{quizPool=shuffle(currentQuizItems());quizIndex=0;}
+ renderQuiz();
+};
 $("restartQuiz").onclick=newQuiz;
-updateStats();renderDecks();renderList();startDeck("Subject");newQuiz();
+$("quizTopicSelect").innerHTML=["All",...decks].map(topic=>`<option value="${topic}">${topic==="All"?"All topics":topic}</option>`).join("");
+$("quizTopicSelect").onchange=e=>{quizCategory=e.target.value;newQuiz();};
+
+updateStats();
+renderDecks();
+renderList();
+startDeck("Subject");
+newQuiz();
