@@ -1,74 +1,132 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Japanese Buddy — Romaji Learning</title>
-<link rel="stylesheet" href="styles.css">
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="description" content="A simple romaji-first Japanese vocabulary practice space with flashcards and quizzes.">
+ <title>Japanese Buddy — Romaji Learning</title>
+ <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
- <div><div class="brand">🇯🇵 Japanese <span>Buddy</span></div><div class="sub">Your romaji-first study space</div></div>
- <div class="header-actions"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">🌙 Dark mode</button><div class="badge">Beginner · Romaji only</div></div>
-</header>
-<main class="wrap">
-<section class="welcome"><h1>Hey! Ready to practice?</h1><p>Build your Japanese vocabulary with romaji-first flashcards, searchable lists, and a quick quiz. Everything stays in <b>Romaji + English</b>.</p></section>
-<div class="stats">
- <div class="stat"><strong id="totalCount">0</strong><span>Vocabulary items</span></div>
- <div class="stat"><strong id="learnedCount">0</strong><span>Known words</span></div>
- <div class="stat"><strong id="percentCount">0%</strong><span>Progress</span></div>
-</div>
-<nav>
- <button class="tab active" data-tab="decks">My decks</button>
- <button class="tab" data-tab="cards">Flashcards</button>
- <button class="tab" data-tab="list">Vocabulary list</button>
- <button class="tab" data-tab="quiz">Quick quiz</button>
-</nav>
-
-<section id="decks" class="section active">
- <div class="panel" style="margin-bottom:14px"><h2 style="margin:0 0 5px">Choose a deck</h2><div class="small">Browse romaji vocabulary by topic, from basic words to everyday expressions.</div></div>
- <div class="deck-grid" id="deckGrid"></div>
-</section>
-
-<section id="cards" class="section">
- <div class="toolbar"><select id="deckSelect" aria-label="Choose deck"></select><span class="small" id="cardPosition" style="align-self:center"></span></div>
- <div class="flash-wrap">
-  <div id="studyArea">
-   <div class="progress"><div id="cardProgress"></div></div>
-   <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Reveal flashcard meaning">
-    <div class="label" id="cardLabel">SUBJECT</div><div class="word" id="cardWord">Watashi</div><div class="meaning" id="cardMeaning" style="display:none">I / Me</div><div class="hint" id="cardHint">Tap the card to reveal the meaning</div>
-   </div>
-   <div class="controls"><button class="primary" id="flipCard">Reveal meaning</button><button id="shuffleCards">Shuffle deck</button></div>
-   <div class="controls" id="ratingControls">
-    <button class="rating known" id="gotIt" aria-label="Got it">✓</button>
-    <button class="rating forgot" id="forgotIt" aria-label="Forgot">✗</button>
-    <button class="rating repeat" id="repeatIt" aria-label="Repeat">⟲</button>
-   </div>
-   <p class="small" id="ratingHint">Reveal the meaning, then choose how well you remembered it.</p>
+ <header>
+  <div>
+   <div class="brand">🇯🇵 Japanese <span>Buddy</span></div>
+   <div class="sub">Your romaji-first study space</div>
   </div>
-  <div class="completion" id="deckComplete" hidden>
-   <h2>Deck complete!</h2>
-   <p id="completionMessage">You finished this review session. Now talk to hentai bitches!</p>
-   <div class="controls"><button class="primary" id="restartDeck">Practice again</button><button id="backToDecks">Choose another deck</button></div>
+  <div class="header-actions">
+   <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">🌙 Dark mode</button>
+   <div class="badge">Beginner · Romaji first</div>
   </div>
- </div>
-</section>
+ </header>
+ <main class="wrap">
+  <section class="welcome">
+   <h1>Hey! Ready to practice?</h1>
+   <p>Build your Japanese vocabulary with romaji-first flashcards, Japanese writing support, searchable lists, and an ongoing quiz.</p>
+  </section>
+  <div class="stats" aria-label="Learning progress">
+   <div class="stat"><strong id="totalCount">0</strong><span>Vocabulary items</span></div>
+   <div class="stat"><strong id="learnedCount">0</strong><span>Known words</span></div>
+   <div class="stat"><strong id="percentCount">0%</strong><span>Progress</span></div>
+  </div>
+  <nav aria-label="Main navigation">
+   <button class="tab active" data-tab="decks" type="button">My decks</button>
+   <button class="tab" data-tab="cards" type="button">Flashcards</button>
+   <button class="tab" data-tab="list" type="button">Vocabulary list</button>
+   <button class="tab" data-tab="quiz" type="button">Quick quiz</button>
+  </nav>
 
-<section id="list" class="section">
- <div class="toolbar"><input id="searchInput" placeholder="Search a word or meaning…"><select id="categoryFilter"><option value="All">All categories</option><option>Subject</option><option>Object</option><option>Action</option><option>Grammar</option><option>Want to</option><option>Time</option><option>Descriptions</option><option>Emotions</option><option>Questions</option><option>Connectors</option><option>Romance</option></select></div>
- <div class="table-wrap"><table><thead><tr><th>Romaji</th><th>English meaning</th><th>Category</th><th>Known</th></tr></thead><tbody id="vocabBody"></tbody></table></div>
- <p class="small">Your known-word marks and theme preference are saved in this browser on this device.</p>
-</section>
+  <section id="decks" class="section active">
+   <div class="panel section-intro">
+    <h2>Choose a deck</h2>
+    <div class="small">Browse romaji vocabulary by topic, from basic words to everyday expressions.</div>
+   </div>
+   <div class="deck-grid" id="deckGrid"></div>
+  </section>
 
-<section id="quiz" class="section">
- <div class="panel" style="max-width:650px;margin:auto">
-  <div class="small" id="quizCount">QUESTION 1</div><div class="quiz-question" id="quizQuestion">What does Watashi mean?</div>
-  <div class="answers" id="quizAnswers"></div><div class="feedback" id="quizFeedback"></div>
-  <div class="controls"><button class="primary" id="nextQuestion" disabled>Next question</button><button id="restartQuiz">Restart quiz</button></div>
- </div>
-</section>
-</main>
-<footer>Japanese Buddy · Made for your personal learning · Romaji first</footer>
-<script src="script.js"></script>
+  <section id="cards" class="section">
+   <div class="toolbar card-toolbar">
+    <label class="field-label" for="deckSelect">Deck
+     <select id="deckSelect" aria-label="Choose deck"></select>
+    </label>
+    <button id="cardDirectionButton" class="direction-toggle" type="button" aria-pressed="false">Switch to English → Romaji</button>
+    <span class="small card-position" id="cardPosition"></span>
+   </div>
+   <div class="flash-wrap">
+    <div id="studyArea">
+     <div class="progress" role="progressbar" aria-label="Deck review progress" aria-valuemin="0" aria-valuemax="100"><div id="cardProgress"></div></div>
+     <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Reveal flashcard answer">
+      <div class="label" id="cardLabel">ROMAJI</div>
+      <div class="word" id="cardWord">Watashi</div>
+      <div class="script" id="cardScript">わたし · 私</div>
+      <div class="meaning" id="cardMeaning" style="display:none">I / Me</div>
+      <div class="script answer-script" id="cardMeaningScript" hidden></div>
+      <div class="hint" id="cardHint">Tap the card to reveal the meaning</div>
+     </div>
+     <div class="controls">
+      <button class="primary" id="flipCard" type="button">Reveal meaning</button>
+      <button id="shuffleCards" type="button">Shuffle deck</button>
+     </div>
+     <div class="controls" id="ratingControls">
+      <button class="rating known" id="gotIt" type="button" aria-label="Got it">✓</button>
+      <button class="rating forgot" id="forgotIt" type="button" aria-label="Forgot">✗</button>
+      <button class="rating repeat" id="repeatIt" type="button" aria-label="Repeat">⟲</button>
+     </div>
+     <p class="small" id="ratingHint">Reveal the answer, then choose how well you remembered it.</p>
+    </div>
+    <div class="completion" id="deckComplete" hidden>
+     <h2>Deck complete!</h2>
+     <p id="completionMessage">You finished this review session.</p>
+     <div class="controls">
+      <button class="primary" id="restartDeck" type="button">Practice again</button>
+      <button id="backToDecks" type="button">Choose another deck</button>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section id="list" class="section">
+   <div class="toolbar">
+    <label class="field-label search-field" for="searchInput">Search
+     <input id="searchInput" type="search" placeholder="Search a word or meaning…">
+    </label>
+    <label class="field-label" for="categoryFilter">Category
+     <select id="categoryFilter">
+      <option value="All">All categories</option>
+      <option>Subject</option><option>Object</option><option>Action</option><option>Grammar</option>
+      <option>Want to</option><option>Time</option><option>Descriptions</option><option>Emotions</option>
+      <option>Questions</option><option>Connectors</option><option>Romance</option>
+     </select>
+    </label>
+   </div>
+   <div class="table-wrap">
+    <table>
+     <thead><tr><th>Romaji</th><th>English meaning</th><th>Category</th><th>Known</th></tr></thead>
+     <tbody id="vocabBody"></tbody>
+    </table>
+   </div>
+   <p class="small storage-note">Your known-word marks, card direction, and theme preference are saved in this browser on this device.</p>
+  </section>
+
+  <section id="quiz" class="section">
+   <div class="panel quiz-panel">
+    <div class="quiz-toolbar">
+     <label class="field-label" for="quizTopicSelect">Quiz topic
+      <select id="quizTopicSelect"></select>
+     </label>
+     <div class="small" id="quizCount" aria-live="polite">QUESTION 1 · SCORE 0</div>
+    </div>
+    <div class="quiz-question" id="quizQuestion">What does Watashi mean?</div>
+    <div class="answers" id="quizAnswers"></div>
+    <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+    <div class="controls quiz-controls">
+     <button class="primary" id="nextQuestion" type="button" disabled>Next question</button>
+     <button id="restartQuiz" type="button">Restart quiz</button>
+    </div>
+    <p class="small quiz-note">Questions are randomized and continue indefinitely. Each topic's words appear once per cycle before reshuffling.</p>
+   </div>
+  </section>
+ </main>
+ <footer>Japanese Buddy · Made for your personal learning · Romaji first</footer>
+ <script src="script.js"></script>
 </body>
 </html>
