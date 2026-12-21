@@ -19,6 +19,12 @@ body{margin:0;background:var(--bg);font-family:Inter,Arial,sans-serif;color:var(
 header{background:var(--card);border-bottom:1px solid var(--line);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font-size:20px;font-weight:800}.brand span{color:var(--blue)}.sub{font-size:12px;color:var(--muted);margin-top:3px}
 .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.theme-toggle{white-space:nowrap}
+.music-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.music-toggle{background:var(--surface-muted);color:var(--surface-muted-ink);white-space:nowrap}
+.music-toggle[aria-pressed="true"]{background:var(--primary-bg);color:var(--primary-ink)}
+.music-skip{padding:10px 11px;white-space:nowrap}
+.music-track-select{max-width:190px;min-width:145px;padding:9px 10px;font-size:12px}
+.music-status{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wrap{max-width:1050px;margin:24px auto;padding:0 16px}
 .welcome{background:linear-gradient(120deg,var(--welcome-start),var(--welcome-end));border-radius:18px;padding:22px;margin-bottom:18px}
 h1{font-size:25px;margin:0 0 7px}.welcome p{margin:0;color:var(--welcome-ink);line-height:1.5}
@@ -67,6 +73,7 @@ tr:last-child td{border-bottom:0}.learned{accent-color:var(--blue);width:17px;he
 footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
 @media(max-width:560px){
  header{padding:15px;align-items:flex-start}.header-actions{justify-content:flex-end}.theme-toggle{padding:9px 10px}
+ .music-controls{justify-content:flex-end}.music-track-select{max-width:100%;min-width:0;flex:1}.music-status{width:100%;max-width:none;text-align:right}
  .stats{gap:8px}.stat{padding:12px}.stat strong{font-size:20px}.answers{grid-template-columns:1fr}
  .flashcard .word,.flashcard.answer-romaji .meaning{font-size:29px}.rating{flex:1;min-width:0}
  .card-position{margin-left:0;padding-bottom:2px;width:100%}.direction-toggle{width:100%}.card-toolbar .field-label,.card-toolbar select{width:100%}
